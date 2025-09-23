@@ -1,4 +1,5 @@
 PORT ?= 4500
+TIMEOUT ?= 300
 LOG_FILE = /tmp/jekyll$(PORT).log
 
 SHELL = /bin/bash -c
@@ -20,11 +21,11 @@ default: serve-current
 		} \
 	}') 2>/dev/null &
 	@for ((COUNTER = 0; ; COUNTER++)); do \
-		if grep -q "Server address:" $(LOG_FILE); then \
+		if grep -q "Server address:" $(LOG_FILE) || lsof -i :$(PORT) >/dev/null 2>&1; then \
 			echo "Server started in $$COUNTER seconds"; \
 			break; \
 		fi; \
-		if [ $$COUNTER -eq 120 ]; then \
+		if [ $$COUNTER -eq $(TIMEOUT) ]; then \
 			echo "Server timed out after $$COUNTER seconds."; \
 			echo "Review errors from $(LOG_FILE)."; \
 			cat $(LOG_FILE); \
@@ -104,17 +105,17 @@ serve-yat: use-yat clean
 # General serve target (uses whatever is in _config.yml/Gemfile)
 serve-current: stop convert
 	@echo "Starting server with current config/Gemfile..."
-	@@nohup bundle install && bundle exec jekyll serve -H 127.0.0.1 -P $(PORT) > $(LOG_FILE) 2>&1 & \
+	@@nohup bundle install && bundle exec jekyll serve --no-watch -H 127.0.0.1 -P $(PORT) > $(LOG_FILE) 2>&1 & \
 		PID=$$!; \
 		echo "Server PID: $$PID"
 	@@until [ -f $(LOG_FILE) ]; do sleep 1; done
 	@for ((COUNTER = 0; ; COUNTER++)); do \
-		if grep -q "Server address:" $(LOG_FILE); then \
+		if grep -q "Server address:" $(LOG_FILE) || lsof -i :$(PORT) >/dev/null 2>&1; then \
 			echo "Server started in $$COUNTER seconds"; \
-			grep "Server address:" $(LOG_FILE); \
+			grep "Server address:" $(LOG_FILE) || true; \
 			break; \
 		fi; \
-		if [ $$COUNTER -eq 120 ]; then \
+		if [ $$COUNTER -eq $(TIMEOUT) ]; then \
 			echo "Server timed out after $$COUNTER seconds."; \
 			echo "Review errors from $(LOG_FILE)."; \
 			cat $(LOG_FILE); \

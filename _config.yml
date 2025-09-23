@@ -6,6 +6,9 @@ github_repo: "pages"
 baseurl: "" 
 future: true
 
+# Explicit repository to satisfy jekyll-github-metadata in Actions builds
+repository: Rishi4u12/student2
+
 minima:
   skin: dark
   social_links:

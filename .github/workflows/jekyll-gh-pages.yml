@@ -57,6 +57,8 @@ jobs:
       - name: Build site with Jekyll
         env:
           JEKYLL_ENV: production
+          PAGES_REPO_NWO: Rishi4u12/student2
+          JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           bundle exec jekyll build --trace
 

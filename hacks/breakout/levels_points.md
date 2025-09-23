@@ -1,5 +1,5 @@
 ---
-layout: base 
+layout: page 
 
 title: Breakout Blocks Lesson
 author: Nikhil, Rohan, Pranav, Aditya, Shriya, Samhita
